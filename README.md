@@ -11,7 +11,7 @@ npm test         # Tests
 npm run build    # statische Dateien in dist/
 ```
 
-Die Kamera funktioniert nur über HTTPS oder localhost. Für das Handy muss `dist/` also auf einem HTTPS-Webspace liegen.
+Die Kamera funktioniert nur über HTTPS oder localhost. Jeder Push auf `main` testet, baut und veröffentlicht die App über GitHub Pages: https://hnsmnn.github.io/MicrOpt/ (einmalig nötig: Settings, Pages, Source auf „GitHub Actions“).
 
 ## Datenquellen
 
