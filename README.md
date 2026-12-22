@@ -31,6 +31,7 @@ Neu erzeugen: `python3 -I scripts/build_bls.py <xlsx>` und `python3 -I scripts/b
 - BLS: `TR`, `<LOD`, `<LOQ` zählen als 0 (Untergrenze), `-` als unbekannt.
 - Open Food Facts: Mikronährstoffe mit dem Wert 0 und unplausible Werte werden verworfen und in der App aufgelistet. Grund: In der Stichprobe standen nicht deklarierte Mikronährstoffe als 0.
 - Schätzwerte aus einem vergleichbaren Lebensmittel nur nach Auswahl durch den Nutzer, gekennzeichnet mit ≈.
+- Vorschläge für vergleichbare Lebensmittel nach Name, Open-Food-Facts-Kategorie und Makronährstoffen; bei veganen und vegetarischen Produkten ohne tierische Lebensmittel. Die Wahl wird je Produkt gespeichert, gilt für alle künftigen Einträge und lässt sich ändern oder entfernen.
 - UL: Vitamin A nur Retinol, Folat nur synthetische Folsäure, Magnesium nur aus Supplementen.
 - Kupfer, Mangan, Chrom, Molybdän: Vergleich mit der Untergrenze des D-A-CH-Schätzbereichs.
 - Mittelwerte: Tage unter 50 % des Energieziels gelten als unvollständig und werden mit Datum ausgeschlossen. Empfehlungen ab 5 vollständigen Tagen.

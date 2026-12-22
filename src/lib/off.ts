@@ -58,13 +58,14 @@ export function parseOff(p: any): Food | null {
   const portion = +p.serving_quantity || undefined
   return {
     id: `off:${code}`, barcode: code, source: 'off', name, brand: (Array.isArray(p.brands) ? String(p.brands[0] ?? '') : String(p.brands ?? '').split(',')[0]).replace(/^[a-z]{2}:/, '').trim() || undefined,
+    categories: Array.isArray(p.categories_tags_de) ? p.categories_tags_de.map((c: string) => c.replace(/^[a-z]{2}:/, '')) : undefined,
     per100, excluded, portion, portionLabel: portion ? p.serving_size : undefined, unit: ml ? 'ml' : 'g', fetchedAt: Date.now(),
   }
 }
 export const missingMicros = (f: Food) =>
   Object.values(NUTRIENT).filter(n => n.group !== 'makro' && !n.hidden && f.per100[n.id] == null).map(n => n.id)
 
-const FIELDS = 'code,product_name,product_name_de,generic_name,generic_name_de,brands,quantity,serving_size,serving_quantity,nutriments,nutrition,nutrition_data_per'
+const FIELDS = 'code,product_name,product_name_de,generic_name,generic_name_de,brands,quantity,serving_size,serving_quantity,nutriments,nutrition,nutrition_data_per,categories_tags_de'
 const BASE = 'https://world.openfoodfacts.org'
 async function get(url: string) {
   const r = await fetch(url, { signal: AbortSignal.timeout(12000) })

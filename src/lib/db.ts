@@ -7,6 +7,7 @@ export interface Food {
   /** je 100 g bzw. 100 ml; bei Supplementen je 100 Portionen */
   per100: Values
   /** Nährstoffe, die der Nutzer aus einem generischen Lebensmittel übernommen hat */
+  categories?: string[]
   estimated?: string[]; estimatedFrom?: string
   /** verworfene Rohwerte mit Grund (Scheinnullen, unplausibel) */
   excluded?: { id: string; reason: string }[]
@@ -21,10 +22,13 @@ export interface Profile {
   diet: 'mixed' | 'vegetarian' | 'vegan'; state: 'none' | 'planning' | 'preg1' | 'preg2' | 'preg3' | 'lact'
   menses: boolean; smoker: boolean; anticoagulant: boolean; kidney: boolean; phytate: 'low' | 'mid' | 'high'
 }
+/** Vom Nutzer gewähltes Vergleichslebensmittel je Produkt, gilt für alle künftigen Einträge. */
+export interface GenericRef { id: string; genericId: string }
 export const db = new Dexie('micropt') as Dexie & {
-  entries: EntityTable<Entry, 'id'>; foods: EntityTable<Food, 'id'>; profile: EntityTable<Profile, 'id'>
+  entries: EntityTable<Entry, 'id'>; foods: EntityTable<Food, 'id'>; profile: EntityTable<Profile, 'id'>; refs: EntityTable<GenericRef, 'id'>
 }
 db.version(1).stores({ entries: '++id,date', foods: 'id,barcode,source,used', profile: 'id' })
+db.version(2).stores({ refs: 'id' })
 
 export const isoDate = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -33,13 +37,14 @@ export function shiftDate(iso: string, days: number) {
   return isoDate(new Date(y, m - 1, d + days))
 }
 export async function exportAll() {
-  return JSON.stringify({ app: 'micropt', version: 1, entries: await db.entries.toArray(), foods: await db.foods.toArray(), profile: await db.profile.toArray() })
+  return JSON.stringify({ app: 'micropt', version: 1, entries: await db.entries.toArray(), foods: await db.foods.toArray(), profile: await db.profile.toArray(), refs: await db.refs.toArray() })
 }
 export async function importAll(text: string) {
   const d = JSON.parse(text)
   if (d?.app !== 'micropt' || !Array.isArray(d.entries) || !Array.isArray(d.foods) || !Array.isArray(d.profile)) throw new Error('Keine gültige MicrOpt-Sicherung.')
-  await db.transaction('rw', db.entries, db.foods, db.profile, async () => {
-    await Promise.all([db.entries.clear(), db.foods.clear(), db.profile.clear()])
+  await db.transaction('rw', db.entries, db.foods, db.profile, db.refs, async () => {
+    await Promise.all([db.entries.clear(), db.foods.clear(), db.profile.clear(), db.refs.clear()])
     await db.entries.bulkAdd(d.entries); await db.foods.bulkAdd(d.foods); await db.profile.bulkAdd(d.profile)
+    if (Array.isArray(d.refs)) await db.refs.bulkAdd(d.refs) // ältere Sicherungen haben keine
   })
 }

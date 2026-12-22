@@ -18,7 +18,7 @@ export const buildIndex = (foods: Food[]): Indexed[] => foods.map(food => {
   const text = fold(`${food.name} ${food.brand ?? ''}`)
   return { food, text, words: text.split(' '), stems: text.split(' ').map(stem), malus: malusOf(food, text) }
 })
-const stem = (w: string) => w.length > 3 ? w.replace(/(en|er|n|e)$/, '') : w
+export const stem = (w: string) => w.length > 3 ? w.replace(/(en|er|n|e)$/, '') : w
 /** Alle Suchwörter müssen vorkommen; Wortanfang zählt mehr als Wortmitte, kurze Namen vor langen. */
 export function search(index: Indexed[], q: string, limit = 40): Food[] {
   const terms = fold(q).split(' ').filter(Boolean)
@@ -54,4 +54,9 @@ export function enrich(target: Food, generic: Food, micro: (id: string) => boole
   const per100 = { ...target.per100 }, estimated: string[] = []
   for (const [id, v] of Object.entries(generic.per100)) if (per100[id] == null && micro(id)) { per100[id] = v; estimated.push(id) }
   return { ...target, per100, estimated, estimatedFrom: generic.name }
+}
+/** Entfernt alle geschätzten Werte wieder. */
+export function strip(food: Food): Food {
+  const per100 = Object.fromEntries(Object.entries(food.per100).filter(([k]) => !food.estimated?.includes(k)))
+  return { ...food, per100, estimated: undefined, estimatedFrom: undefined }
 }
